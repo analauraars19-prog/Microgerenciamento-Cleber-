@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema Operacional do CEO — Cleber Cidade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F4F0E8; --bg2:#EBE6DB; --card:#FFFFFF;
+    --ink:#1B231F; --ink2:#4C564F; --muted:#8C9189; --line:#E5E0D5;
+    --green:#2E6A4E; --green-d:#1F5038; --green-wash:#E7F0E9;
+    --amber:#B07A1E; --amber-wash:#FAF0DC; --amber-wash2:#FAF0DC;
+    --blue:#34618C; --blue-wash:#E7EEF6;
+    --indigo:#5C50A0; --indigo-wash:#ECEAF7;
+    --olive:#7E8A4E;
+    --serif:'Fraunces', Georgia, 'Times New Roman', serif;
+    --sans:'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --sh-sm:0 1px 2px rgba(27,35,31,.05);
+    --sh:0 2px 4px rgba(27,35,31,.04), 0 16px 38px -22px rgba(27,35,31,.32);
+    --r:22px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; }
+  body{
+    font-family:var(--sans); color:var(--ink); line-height:1.5;
+    background:
+      radial-gradient(900px 480px at 88% -8%, rgba(46,106,78,.10), transparent 60%),
+      radial-gradient(700px 420px at -6% 6%, rgba(176,122,30,.08), transparent 55%),
+      var(--bg);
+    -webkit-font-smoothing:antialiased; min-height:100vh;
+  }
+  .wrap{ max-width:1080px; margin:0 auto; padding:30px 22px 56px; }
+
+  /* ---------- shared ---------- */
+  .eyebrow{ font-size:11px; letter-spacing:.18em; text-transform:uppercase; font-weight:700; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+    box-shadow:var(--sh); padding:26px 28px; margin-top:18px; }
+  .card-h{ display:flex; align-items:flex-end; justify-content:space-between; gap:14px; margin-bottom:18px; }
+  .card-h .t{ font-family:var(--serif); font-size:21px; font-weight:600; letter-spacing:-.01em; line-height:1.1; }
+  .card-h .k{ font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); font-weight:700; }
+  .sub{ color:var(--ink2); font-size:13.5px; margin:-8px 0 18px; max-width:64ch; }
+
+  /* ---------- hero ---------- */
+  .hero{ position:relative; overflow:hidden; border-radius:26px; padding:34px 36px 30px;
+    color:#F3EFE6; background:linear-gradient(135deg, #21503A 0%, #2E6A4E 52%, #347057 100%);
+    box-shadow:0 24px 60px -30px rgba(31,80,56,.7); }
+  .hero::after{ content:""; position:absolute; inset:0;
+    background:radial-gradient(620px 320px at 92% -30%, rgba(255,255,255,.16), transparent 60%),
+               radial-gradient(420px 260px at 8% 130%, rgba(0,0,0,.18), transparent 60%);
+    pointer-events:none; }
+  .hero-top{ position:relative; display:flex; justify-content:space-between; align-items:flex-start; gap:18px; flex-wrap:wrap; z-index:1; }
+  .hero .eyebrow{ color:rgba(243,239,230,.72); }
+  .hero h1{ font-family:var(--serif); font-weight:600; font-size:40px; line-height:1.02; letter-spacing:-.02em; margin:10px 0 6px; }
+  .hero .dek{ color:rgba(243,239,230,.82); font-size:15px; max-width:46ch; margin:0; }
+  .nowbox{ text-align:right; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.18);
+    border-radius:16px; padding:12px 16px; backdrop-filter:blur(4px); min-width:158px; }
+  .nowbox .clock{ font-family:var(--serif); font-size:26px; font-weight:600; letter-spacing:.01em; }
+  .nowbox .now-l{ font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:rgba(243,239,230,.6); font-weight:700; }
+  .nowbox .now-turno{ margin-top:7px; display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700;
+    background:rgba(255,255,255,.16); border-radius:20px; padding:4px 11px; }
+  .nowbox .dot{ width:8px; height:8px; border-radius:50%; background:#F3EFE6; box-shadow:0 0 0 3px rgba(243,239,230,.22); }
+  .stats{ position:relative; z-index:1; display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+  .stat{ background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.16); border-radius:14px; padding:10px 15px; }
+  .stat b{ font-family:var(--serif); font-size:20px; font-weight:600; display:block; line-height:1; }
+  .stat span{ font-size:11px; letter-spacing:.04em; color:rgba(243,239,230,.72); }
+
+  /* ---------- carga / consultorias ---------- */
+  .carga-top{ display:flex; align-items:center; gap:26px; flex-wrap:wrap; }
+  .bignum{ font-family:var(--serif); font-size:54px; font-weight:600; line-height:.9; color:var(--green-d); letter-spacing:-.01em; }
+  .bignum small{ font-family:var(--sans); font-size:13px; font-weight:600; color:var(--muted); display:block; letter-spacing:.04em; margin-top:6px; }
+  .barwrap{ flex:1; min-width:240px; }
+  .bar{ display:flex; height:18px; border-radius:10px; overflow:hidden; background:var(--bg2); }
+  .bar .seg{ height:100%; min-width:3px; transition:flex-grow .4s ease, opacity .25s; }
+  .bar-cap{ font-size:11.5px; color:var(--muted); margin-top:8px; }
+  .clist{ margin-top:20px; display:grid; gap:2px; }
+  .crow{ display:flex; align-items:center; gap:14px; padding:12px 4px; border-top:1px solid var(--line); }
+  .crow:first-child{ border-top:none; }
+  .cdot{ width:11px; height:11px; border-radius:3px; flex:none; }
+  .cname{ font-weight:600; font-size:14.5px; }
+  .cmeta{ font-size:12px; color:var(--muted); }
+  .crow .grow{ flex:1; min-width:0; }
+  .chours{ font-family:var(--serif); font-weight:600; font-size:16px; color:var(--green-d); white-space:nowrap; }
+  .crow.off{ opacity:.42; }
+  .crow.off .chours{ color:var(--muted); }
+  /* toggle */
+  .sw{ position:relative; width:42px; height:24px; flex:none; cursor:pointer; }
+  .sw input{ position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; }
+  .sw .track{ position:absolute; inset:0; background:#D5CFC2; border-radius:20px; transition:.22s; }
+  .sw .knob{ position:absolute; top:3px; left:3px; width:18px; height:18px; background:#fff; border-radius:50%;
+    box-shadow:0 1px 3px rgba(0,0,0,.25); transition:.22s; }
+  .sw input:checked + .track{ background:var(--green); }
+  .sw input:checked + .track + .knob{ transform:translateX(18px); }
+
+  /* ---------- turnos ---------- */
+  .turnos{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .turno{ position:relative; border:1px solid var(--line); border-radius:16px; padding:18px 18px 20px; overflow:hidden;
+    transition:transform .2s, box-shadow .2s; }
+  .turno::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--c); }
+  .turno .when{ font-size:11px; letter-spacing:.13em; text-transform:uppercase; font-weight:700; color:var(--c); }
+  .turno .theme{ font-family:var(--serif); font-size:22px; font-weight:600; margin:6px 0 8px; }
+  .turno p{ margin:0; font-size:13px; color:var(--ink2); line-height:1.45; }
+  .turno .foco-h{ margin-top:12px; font-size:10px; letter-spacing:.12em; text-transform:uppercase; font-weight:700; color:var(--c); }
+  .turno .foco-list{ margin:7px 0 0; padding:0; list-style:none; display:grid; gap:5px; }
+  .turno .foco-list li{ position:relative; padding-left:15px; font-size:12px; color:var(--ink2); line-height:1.32; }
+  .turno .foco-list li::before{ content:""; position:absolute; left:2px; top:6px; width:5px; height:5px; border-radius:50%; background:var(--c); }
+  .turno.t-am{ --c:var(--amber); } .turno.t-bl{ --c:var(--blue); } .turno.t-in{ --c:var(--indigo); }
+  .turno.active{ background:var(--w); box-shadow:0 14px 30px -20px rgba(27,35,31,.4); transform:translateY(-3px); }
+  .turno.t-am.active{ --w:var(--amber-wash); border-color:#ECDCB9; }
+  .turno.t-bl.active{ --w:var(--blue-wash); border-color:#CFDCEC; }
+  .turno.t-in.active{ --w:var(--indigo-wash); border-color:#D8D3EE; }
+  .agora{ position:absolute; top:14px; right:14px; font-size:10px; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+    color:#fff; background:var(--c); padding:3px 8px; border-radius:20px; display:none; }
+  .turno.active .agora{ display:inline-block; }
+  .window{ margin-top:14px; display:flex; align-items:center; gap:16px; border:1px dashed var(--line);
+    border-radius:14px; padding:13px 18px; background:var(--bg); }
+  .window .clk{ font-family:var(--serif); font-size:24px; font-weight:600; white-space:nowrap; }
+  .window .wl{ font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:700; }
+  .window p{ margin:2px 0 0; font-size:13px; color:var(--ink2); }
+
+  /* ---------- two-col ---------- */
+  .duo{ display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; }
+
+  .chip-toggle{ display:inline-flex; align-items:center; gap:8px; border:1px solid var(--line); background:#fff;
+    border-radius:30px; padding:8px 15px; cursor:pointer; font-weight:600; font-size:13.5px; transition:.18s; user-select:none; }
+  .chip-toggle .box{ width:17px; height:17px; border-radius:5px; border:2px solid #CFC9BC; display:flex; align-items:center; justify-content:center; transition:.18s; }
+  .chip-toggle .box svg{ width:11px; height:11px; opacity:0; transition:.15s; }
+  .chip-toggle.on{ background:var(--green-wash); border-color:#CFE3D4; color:var(--green-d); }
+  .chip-toggle.on .box{ background:var(--green); border-color:var(--green); }
+  .chip-toggle.on .box svg{ opacity:1; }
+  .m72-row{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
+  .prog{ font-size:12.5px; color:var(--muted); font-weight:600; }
+
+  .cliente{ display:flex; align-items:center; gap:11px; padding:9px 0; border-top:1px solid var(--line); }
+  .cliente:first-of-type{ border-top:none; }
+  .cliente input[type=text]{ flex:1; min-width:0; border:none; border-bottom:1.5px solid var(--line); background:transparent;
+    font-family:var(--sans); font-size:14px; color:var(--ink); padding:5px 2px; transition:.18s; }
+  .cliente input[type=text]:focus{ outline:none; border-color:var(--green); }
+  .cliente input[type=text]::placeholder{ color:#B6B2A7; }
+  .cliente .mini{ font-size:11px; color:var(--muted); white-space:nowrap; }
+  .ck{ position:relative; width:22px; height:22px; flex:none; cursor:pointer; }
+  .ck input{ position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; }
+  .ck .b{ position:absolute; inset:0; border:2px solid #CFC9BC; border-radius:6px; transition:.16s; }
+  .ck .b svg{ position:absolute; inset:0; margin:auto; width:12px; height:12px; opacity:0; transition:.15s; }
+  .ck input:checked + .b{ background:var(--green); border-color:var(--green); }
+  .ck input:checked + .b svg{ opacity:1; }
+
+  /* reconhecimento */
+  .recog{ display:grid; grid-template-columns:repeat(3,1fr); gap:13px; }
+  .rcard{ border:1px solid #CFE3D4; background:var(--green-wash); border-radius:15px; padding:16px 17px; }
+  .rcard .w{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; font-weight:700; color:var(--green-d); }
+  .rcard .h{ font-family:var(--serif); font-size:17px; font-weight:600; margin:5px 0 6px; color:var(--ink); }
+  .rcard p{ margin:0; font-size:12.5px; color:var(--ink2); line-height:1.45; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 4px; }
+  .chip{ font-size:12.5px; padding:6px 12px; border-radius:20px; background:var(--bg); border:1px solid var(--line); color:var(--ink2); font-weight:600; }
+  .howto{ margin-top:14px; font-size:13px; color:var(--ink2); border-left:3px solid var(--green); padding:4px 0 4px 14px; }
+  .howto b{ color:var(--ink); }
+  .reg{ margin-top:20px; border-top:1px solid var(--line); padding-top:18px; }
+  .reg-form{ display:flex; gap:10px; }
+  .reg-form input{ flex:1; border:1px solid var(--line); border-radius:12px; padding:11px 14px; font-family:var(--sans); font-size:14px; background:var(--bg); transition:.18s; }
+  .reg-form input:focus{ outline:none; border-color:var(--green); background:#fff; }
+  .btn{ border:none; background:var(--green); color:#fff; font-family:var(--sans); font-weight:700; font-size:14px;
+    padding:11px 18px; border-radius:12px; cursor:pointer; transition:.18s; white-space:nowrap; }
+  .btn:hover{ background:var(--green-d); }
+  .btn.ghost{ background:transparent; color:var(--ink2); border:1px solid var(--line); }
+  .btn.ghost:hover{ background:var(--bg); color:var(--ink); }
+  .reg-list{ margin-top:14px; display:grid; gap:8px; }
+  .reg-item{ display:flex; align-items:flex-start; gap:12px; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:11px 14px; }
+  .reg-item .rx{ flex:1; font-size:13.5px; }
+  .reg-item .rd{ font-size:11px; color:var(--muted); margin-top:2px; }
+  .reg-item .del{ border:none; background:transparent; color:var(--muted); cursor:pointer; font-size:16px; line-height:1; padding:2px 4px; border-radius:6px; }
+  .reg-item .del:hover{ color:#b3402f; background:#f6e7e4; }
+  .empty{ font-size:13px; color:var(--muted); font-style:italic; }
+
+  /* matriz de eisenhower */
+  .eisen{ display:grid; grid-template-columns:1fr 1fr; gap:13px; }
+  .eq{ border:1px solid var(--line); border-top:3px solid var(--c); border-radius:15px; padding:15px 16px; background:#fff; }
+  .eq-do{ --c:var(--amber); } .eq-plan{ --c:var(--green); } .eq-deleg{ --c:var(--blue); } .eq-cut{ --c:#B9B3A6; }
+  .eq-h{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .eq-tag{ font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; font-weight:700; color:var(--muted); }
+  .eq-act{ font-family:var(--serif); font-size:17px; font-weight:600; color:var(--c); }
+  .eq-cut .eq-act{ color:#8C8676; }
+  .eq-d{ margin:7px 0 12px; font-size:12.5px; color:var(--ink2); line-height:1.45; }
+  .eq-form{ display:flex; gap:7px; }
+  .eq-in{ flex:1; min-width:0; border:1px solid var(--line); border-radius:10px; padding:8px 11px; font-family:var(--sans); font-size:13px; background:var(--bg); transition:.18s; }
+  .eq-in:focus{ outline:none; border-color:var(--c); background:#fff; }
+  .eq-in::placeholder{ color:#B6B2A7; }
+  .eq-add{ border:none; background:var(--c); color:#fff; width:34px; flex:none; border-radius:10px; font-size:18px; line-height:1; cursor:pointer; transition:.18s; }
+  .eq-add:hover{ filter:brightness(.93); }
+  .eq-list{ margin-top:10px; display:grid; gap:6px; }
+  .eq-item{ display:flex; align-items:flex-start; gap:8px; background:var(--bg); border:1px solid var(--line); border-radius:9px; padding:7px 10px; font-size:13px; }
+  .eq-item span{ flex:1; }
+  .eq-item .x{ border:none; background:transparent; color:var(--muted); cursor:pointer; font-size:15px; line-height:1; padding:0 2px; border-radius:5px; }
+  .eq-item .x:hover{ color:#b3402f; background:#f6e7e4; }
+  .eq-empty{ font-size:12px; color:#BBB5A8; padding:2px 1px; }
+
+  /* footer */
+  .foot{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-top:24px;
+    padding-top:18px; border-top:1px solid var(--line); }
+  .foot p{ margin:0; font-size:12px; color:var(--muted); }
+  .foot b{ color:var(--ink2); }
+  .saved{ font-size:12px; font-weight:700; color:var(--green); opacity:0; transition:opacity .3s; display:inline-flex; align-items:center; gap:6px; }
+  .saved.show{ opacity:1; }
+  .foot-actions{ display:flex; gap:10px; align-items:center; }
+
+  /* entrance */
+  .anim{ opacity:0; transform:translateY(14px); animation:rise .55s cubic-bezier(.2,.7,.3,1) forwards; }
+  @keyframes rise{ to{ opacity:1; transform:none; } }
+
+  @media (max-width:760px){
+    .hero h1{ font-size:31px; } .nowbox{ text-align:left; }
+    .turnos{ grid-template-columns:1fr; } .recog{ grid-template-columns:1fr; } .eisen{ grid-template-columns:1fr; }
+    .duo{ grid-template-columns:1fr; } .bignum{ font-size:44px; }
+    .card{ padding:22px 18px; } .wrap{ padding:22px 14px 48px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero anim" style="animation-delay:.02s">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">Sistema Operacional do CEO · ARS</div>
+        <h1>Cleber Cidade</h1>
+        <p class="dek">Gestão de perto — onde o tempo é investido, o ritmo do dia, as metas e o foco do CEO.</p>
+      </div>
+      <div class="nowbox">
+        <div class="now-l">Agora</div>
+        <div class="clock" id="clock">--:--</div>
+        <div class="now-turno"><span class="dot"></span><span id="nowTurno">—</span></div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b data-total-hours>30h20</b><span>em consultorias / mês</span></div>
+      <div class="stat"><b>2×</b><span>programa 72h / mês</span></div>
+      <div class="stat"><b>4</b><span>clientes em acompanhamento</span></div>
+    </div>
+  </header>
+
+  <!-- CARGA / CONSULTORIAS -->
+  <section class="card anim" style="animation-delay:.08s">
+    <div class="card-h">
+      <div><div class="k">01 — Agenda fixa</div><div class="t">Carga de consultorias no mês</div></div>
+    </div>
+    <p class="sub">Os compromissos recorrentes e a cadência de cada um. Ligue/desligue uma frente para ver a carga do mês se recalcular.</p>
+    <div class="carga-top">
+      <div class="bignum"><span data-total-hours>30h20</span><small>comprometidas / mês</small></div>
+      <div class="barwrap">
+        <div class="bar" id="cargaBar"></div>
+        <div class="bar-cap">Distribuição estimada por frente · base de 4 semanas/mês</div>
+      </div>
+    </div>
+    <div class="clist" id="clist"></div>
+  </section>
+
+  <!-- RITMO DO DIA -->
+  <section class="card anim" style="animation-delay:.14s">
+    <div class="card-h">
+      <div><div class="k">02 — Ritmo</div><div class="t">O dia por turno</div></div>
+    </div>
+    <p class="sub">Cada turno tem um tema dominante, para não misturar trabalhos que pedem cabeças diferentes. O turno de agora aparece destacado.</p>
+    <div class="turnos">
+      <div class="turno t-am" data-turno="manha">
+        <span class="agora">Agora</span>
+        <div class="when">Manhã</div><div class="theme">Venda</div>
+        <p>Foco comercial: conduzir o pitch de venda. Puxa para o Financeiro.</p>
+      </div>
+      <div class="turno t-bl" data-turno="tarde">
+        <span class="agora">Agora</span>
+        <div class="when">Tarde</div><div class="theme">Processo</div>
+        <p>Construção e organização — o que faz a operação girar sozinha.</p>
+      </div>
+      <div class="turno t-in" data-turno="noite">
+        <span class="agora">Agora</span>
+        <div class="when">Noite</div><div class="theme">Problemas</div>
+        <p>Resolução: destravar o que travou no dia, apagar incêndio.</p>
+        <div class="foco-h">Onde o Cleber foca</div>
+        <ul class="foco-list">
+          <li>Venda ou negociação travada</li>
+          <li>Caixa e financeiro</li>
+          <li>Cliente em risco de sair</li>
+          <li>Decisão que só o dono desbloqueia</li>
+        </ul>
+      </div>
+    </div>
+    <div class="window">
+      <div class="clk">16h–18h</div>
+      <div><div class="wl">Janela fixa</div><p>Bloco reservado todos os dias. <span style="color:var(--muted)">(a confirmar a que se refere)</span></p></div>
+    </div>
+  </section>
+
+  <!-- METAS + RECONHECIMENTO removidos do duo: metas e clientes -->
+  <section class="card anim" style="animation-delay:.2s">
+    <div class="card-h">
+      <div><div class="k">03 — Volume</div><div class="t">Metas recorrentes do mês</div></div>
+    </div>
+    <div class="duo">
+      <div>
+        <div style="font-weight:700;font-size:13.5px;margin-bottom:10px;">Programa 72h <span class="prog" id="prog72">· 0/2</span></div>
+        <div class="m72-row" id="m72"></div>
+        <p class="sub" style="margin:8px 0 0;">Duas edições por mês. Marque conforme forem rodando.</p>
+      </div>
+      <div>
+        <div style="font-weight:700;font-size:13.5px;margin-bottom:10px;">4 clientes em acompanhamento <span class="prog" id="progCli">· 0/4</span></div>
+        <div id="clientes"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- O DIA DO CEO -->
+  <section class="card anim" style="animation-delay:.26s">
+    <div class="card-h">
+      <div><div class="k">04 — Foco</div><div class="t">O dia do Cleber</div></div>
+    </div>
+    <p class="sub">Como o tempo do CEO é organizado para não ser tomado: começar pelo que importa, proteger os blocos de foco e fechar o dia decidido.</p>
+    <div class="recog">
+      <div class="rcard"><div class="w">Primeira hora</div><div class="h">Abrir o dia</div><p>Antes de cair no operacional, definir as prioridades do dia e ver o que ficou de ontem. O dia começa decidido, não reagindo à caixa de entrada.</p></div>
+      <div class="rcard"><div class="w">Bloco protegido</div><div class="h">Tempo de foco</div><p>O que exige cabeça vai em bloco sem interrupção — inclusive a janela fixa das 16h–18h. Um foco por vez, sem misturar.</p></div>
+      <div class="rcard"><div class="w">Última hora</div><div class="h">Fechar o dia</div><p>Registrar o que avançou, o que travou e a primeira tarefa de amanhã. Sair com a cabeça vazia e o dia seguinte já montado.</p></div>
+    </div>
+    <div class="chips">
+      <span class="chip">Prioridades definidas</span>
+      <span class="chip">Janela 16h–18h livre</span>
+      <span class="chip">Mensagens em horas marcadas</span>
+      <span class="chip">Consultorias do dia revisadas</span>
+      <span class="chip">Amanhã preparado</span>
+    </div>
+    <p class="howto"><b>O tempo é o recurso do CEO —</b> o dia que não é desenhado acaba tomado pelos outros. Decidir cedo o que importa, proteger os blocos e tratar problema em horário marcado, não de plantão o dia todo.</p>
+    <div class="reg">
+      <div style="font-weight:700;font-size:13.5px;margin-bottom:10px;">Prioridades do dia — o que o Cleber move hoje</div>
+      <div class="reg-form">
+        <input id="regInput" type="text" placeholder="Ex.: fechar a proposta da Pró Móveis" maxlength="160">
+        <button class="btn" id="regBtn">Adicionar</button>
+      </div>
+      <div class="reg-list" id="regList"></div>
+    </div>
+  </section>
+
+  <!-- FERRAMENTA: MATRIZ DE EISENHOWER -->
+  <section class="card anim" style="animation-delay:.32s">
+    <div class="card-h">
+      <div><div class="k">05 — Ferramenta</div><div class="t">Matriz de Eisenhower</div></div>
+    </div>
+    <p class="sub">A ferramenta de tempo do CEO: cada compromisso entra por importância e urgência — e o quadrante já diz o que fazer com ele. Some por aqui o que estiver pesando na agenda.</p>
+    <div class="eisen">
+      <div class="eq eq-do">
+        <div class="eq-h"><span class="eq-tag">Importante + urgente</span><span class="eq-act">Fazer agora</span></div>
+        <p class="eq-d">Crise e prazo estourando. Resolver hoje — e depois entender por que virou urgência.</p>
+        <div class="eq-form"><input class="eq-in" data-q="q1" type="text" placeholder="Adicionar…" maxlength="120"><button class="eq-add" data-q="q1" title="Adicionar">+</button></div>
+        <div class="eq-list" data-list="q1"></div>
+      </div>
+      <div class="eq eq-plan">
+        <div class="eq-h"><span class="eq-tag">Importante + não urgente</span><span class="eq-act">Agendar</span></div>
+        <p class="eq-d">Onde o CEO deveria morar: estratégia, comercial, processo e gente. Bloquear tempo antes de virar urgente.</p>
+        <div class="eq-form"><input class="eq-in" data-q="q2" type="text" placeholder="Adicionar…" maxlength="120"><button class="eq-add" data-q="q2" title="Adicionar">+</button></div>
+        <div class="eq-list" data-list="q2"></div>
+      </div>
+      <div class="eq eq-deleg">
+        <div class="eq-h"><span class="eq-tag">Não importante + urgente</span><span class="eq-act">Delegar</span></div>
+        <p class="eq-d">Pede resposta rápida, mas não precisa ser o dono. Passar para quem é responsável pela tarefa.</p>
+        <div class="eq-form"><input class="eq-in" data-q="q3" type="text" placeholder="Adicionar…" maxlength="120"><button class="eq-add" data-q="q3" title="Adicionar">+</button></div>
+        <div class="eq-list" data-list="q3"></div>
+      </div>
+      <div class="eq eq-cut">
+        <div class="eq-h"><span class="eq-tag">Não importante + não urgente</span><span class="eq-act">Cortar</span></div>
+        <p class="eq-d">Distração e hábito que só consome tempo. Tirar da agenda sem culpa.</p>
+        <div class="eq-form"><input class="eq-in" data-q="q4" type="text" placeholder="Adicionar…" maxlength="120"><button class="eq-add" data-q="q4" title="Adicionar">+</button></div>
+        <div class="eq-list" data-list="q4"></div>
+      </div>
+    </div>
+    <p class="howto"><b>A regra do tempo —</b> o dia bem gasto é o do quadrante <b>Agendar</b>. Quanto mais ele cresce, menos incêndio sobra para o <b>Fazer agora</b>.</p>
+  </section>
+
+  <!-- FOOTER -->
+  <div class="foot anim" style="animation-delay:.36s">
+    <div>
+      <p>ARS · Cleber Cidade — Sistema operacional do CEO · responsável: <b>Ana</b> · rascunho v1</p>
+      <p style="margin-top:4px;">Suas marcações ficam salvas neste navegador.</p>
+    </div>
+    <div class="foot-actions">
+      <span class="saved" id="saved">✓ salvo</span>
+      <button class="btn ghost" id="resetBtn">Limpar marcações</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  var CONSULT = [
+    {id:'andrio', nome:'Andrio · Pontalle', dur:'1h20', cad:'Semanal', horas:5.333, cor:'#2E6A4E'},
+    {id:'rede',   nome:'Rede Toda Casa',    dur:'5h',   cad:'Mensal',   horas:5,     cor:'#B07A1E'},
+    {id:'pro',    nome:'Pró Móveis',        dur:'2h',   cad:'Quinzenal',horas:4,     cor:'#34618C'},
+    {id:'hp',     nome:'HP',                dur:'2h',   cad:'Quinzenal',horas:4,     cor:'#5C50A0'},
+    {id:'clientes',nome:'Consultorias com clientes', dur:'3h', cad:'Semanal', horas:12, cor:'#7E8A4E'}
+  ];
+  var EISEN_Q = ['q1','q2','q3','q4'];
+
+  var DEFAULT = {
+    consult:{andrio:true,rede:true,pro:true,hp:true,clientes:true},
+    m72:[false,false],
+    clientes:[{n:'',d:false},{n:'',d:false},{n:'',d:false},{n:'',d:false}],
+    recon:[],
+    eisen:{q1:[],q2:[],q3:[],q4:[]}
+  };
+  var state = JSON.parse(JSON.stringify(DEFAULT));
+
+  // ---------- storage (persiste no aparelho: app do Claude OU localStorage) ----------
+  var KEY = 'ceo_os_v1';
+  var saveTimer=null;
+  function mergeState(s){
+    var base=JSON.parse(JSON.stringify(DEFAULT));
+    if(s && typeof s==='object'){ for(var k in base){ if(Object.prototype.hasOwnProperty.call(s,k) && s[k]!=null) base[k]=s[k]; } }
+    state=base;
+  }
+  function safeMerge(v){ try{ mergeState(JSON.parse(v)); }catch(e){} }
+  function readLocal(){ try{ return window.localStorage.getItem(KEY); }catch(e){ return null; } }
+  function load(cb){
+    var done=false; function finish(){ if(done) return; done=true; cb(); }
+    if(typeof window!=='undefined' && window.storage && typeof window.storage.get==='function'){
+      try{
+        var r=window.storage.get(KEY);
+        if(r && typeof r.then==='function'){
+          r.then(function(res){ if(res && res.value) safeMerge(res.value); else { var lv=readLocal(); if(lv) safeMerge(lv); } finish(); })
+           .catch(function(){ var lv=readLocal(); if(lv) safeMerge(lv); finish(); });
+          return;
+        } else if(r && r.value){ safeMerge(r.value); finish(); return; }
+      }catch(e){}
+    }
+    var v=readLocal(); if(v) safeMerge(v); finish();
+  }
+  function save(){
+    flashSaved();
+    var json; try{ json=JSON.stringify(state); }catch(e){ return; }
+    if(typeof window!=='undefined' && window.storage && typeof window.storage.set==='function'){
+      try{ var p=window.storage.set(KEY, json); if(p&&p.catch) p.catch(function(){}); }catch(e){}
+    }
+    try{ window.localStorage.setItem(KEY, json); }catch(e){}
+  }
+  function flashSaved(){
+    var el=document.getElementById('saved'); if(!el) return;
+    el.classList.add('show');
+    clearTimeout(saveTimer); saveTimer=setTimeout(function(){ el.classList.remove('show'); }, 1400);
+  }
+
+  // ---------- helpers ----------
+  function fmtH(h){ var hh=Math.floor(h+1e-6), mm=Math.round((h-hh)*60); return mm? hh+'h'+(mm<10?'0':'')+mm : hh+'h'; }
+  function el(tag, cls, html){ var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
+
+  // ---------- consultorias ----------
+  function recalc(){
+    var total=0; CONSULT.forEach(function(c){ if(state.consult[c.id]) total+=c.horas; });
+    var t=fmtH(total);
+    var nodes=document.querySelectorAll('[data-total-hours]'); for(var i=0;i<nodes.length;i++) nodes[i].textContent=t;
+    var bar=document.getElementById('cargaBar'); bar.innerHTML='';
+    CONSULT.forEach(function(c){
+      if(state.consult[c.id]){
+        var s=el('div','seg'); s.style.flexGrow=c.horas; s.style.background=c.cor; s.title=c.nome+' · '+fmtH(c.horas);
+        bar.appendChild(s);
+      }
+    });
+  }
+  function renderConsult(){
+    var box=document.getElementById('clist'); box.innerHTML='';
+    CONSULT.forEach(function(c){
+      var row=el('div','crow'+(state.consult[c.id]?'':' off'));
+      var dot=el('span','cdot'); dot.style.background=c.cor;
+      var grow=el('div','grow','<div class="cname">'+c.nome+'</div><div class="cmeta">'+c.dur+' · '+c.cad+'</div>');
+      var hrs=el('div','chours', fmtH(c.horas));
+      var sw=el('label','sw');
+      var inp=el('input'); inp.type='checkbox'; inp.checked=!!state.consult[c.id];
+      inp.addEventListener('change', function(){ state.consult[c.id]=inp.checked; row.classList.toggle('off',!inp.checked); recalc(); save(); });
+      sw.appendChild(inp); sw.appendChild(el('span','track')); sw.appendChild(el('span','knob'));
+      row.appendChild(dot); row.appendChild(grow); row.appendChild(hrs); row.appendChild(sw);
+      box.appendChild(row);
+    });
+    recalc();
+  }
+
+  // ---------- turno atual ----------
+  function currentTurno(h){ if(h>=18 || h<5) return 'noite'; if(h<12) return 'manha'; return 'tarde'; }
+  var TNAME={manha:'Manhã · Venda', tarde:'Tarde · Processo', noite:'Noite · Problemas'};
+  function tick(){
+    var now=new Date();
+    var hh=now.getHours(), mm=now.getMinutes();
+    var c=document.getElementById('clock'); if(c) c.textContent=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
+    var cur=currentTurno(hh);
+    var nt=document.getElementById('nowTurno'); if(nt) nt.textContent=TNAME[cur];
+    var ts=document.querySelectorAll('.turno');
+    for(var i=0;i<ts.length;i++){ ts[i].classList.toggle('active', ts[i].getAttribute('data-turno')===cur); }
+  }
+
+  // ---------- metas 72h ----------
+  function render72(){
+    var box=document.getElementById('m72'); box.innerHTML='';
+    ['1ª edição','2ª edição'].forEach(function(lbl,idx){
+      var on=!!state.m72[idx];
+      var c=el('div','chip-toggle'+(on?' on':''), '<span class="box">'+CHECK+'</span><span>'+lbl+'</span>');
+      c.addEventListener('click', function(){ state.m72[idx]=!state.m72[idx]; render72(); save(); });
+      box.appendChild(c);
+    });
+    var done=state.m72.filter(Boolean).length;
+    document.getElementById('prog72').textContent='· '+done+'/2';
+  }
+
+  // ---------- clientes ----------
+  function renderClientes(){
+    var box=document.getElementById('clientes'); box.innerHTML='';
+    state.clientes.forEach(function(cli,idx){
+      var row=el('div','cliente');
+      var ck=el('label','ck');
+      var inp=el('input'); inp.type='checkbox'; inp.checked=!!cli.d;
+      inp.addEventListener('change', function(){ state.clientes[idx].d=inp.checked; updProgCli(); save(); });
+      ck.appendChild(inp); var b=el('span','b'); b.innerHTML=CHECK; ck.appendChild(b);
+      var tx=el('input'); tx.type='text'; tx.placeholder='Cliente '+(idx+1); tx.value=cli.n||'';
+      tx.addEventListener('input', function(){ state.clientes[idx].n=tx.value; });
+      tx.addEventListener('change', function(){ save(); });
+      var mini=el('span','mini','acompanhado');
+      row.appendChild(ck); row.appendChild(tx); row.appendChild(mini);
+      box.appendChild(row);
+    });
+    updProgCli();
+  }
+  function updProgCli(){ var d=state.clientes.filter(function(c){return c.d;}).length; document.getElementById('progCli').textContent='· '+d+'/4'; }
+
+  // ---------- foco do dia ----------
+  function renderRecon(){
+    var list=document.getElementById('regList'); list.innerHTML='';
+    if(!state.recon.length){ list.appendChild(el('div','empty','Nenhuma prioridade definida ainda.')); return; }
+    state.recon.forEach(function(item,idx){
+      var it=el('div','reg-item');
+      it.appendChild(el('div','rx','<div>'+escapeHtml(item.t)+'</div><div class="rd">'+item.d+'</div>'));
+      var del=el('button','del','×'); del.title='Remover';
+      del.addEventListener('click', function(){ state.recon.splice(idx,1); renderRecon(); save(); });
+      it.appendChild(del);
+      list.appendChild(it);
+    });
+  }
+  function addRecon(){
+    var inp=document.getElementById('regInput'); var v=(inp.value||'').trim(); if(!v) return;
+    var d=new Date(); var ds=(d.getDate()<10?'0':'')+d.getDate()+'/'+((d.getMonth()+1)<10?'0':'')+(d.getMonth()+1);
+    state.recon.unshift({t:v, d:ds}); inp.value=''; renderRecon(); save();
+  }
+  function escapeHtml(s){ return s.replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+
+  // ---------- matriz de eisenhower ----------
+  function renderEisen(){
+    EISEN_Q.forEach(function(qk){
+      var box=document.querySelector('[data-list="'+qk+'"]'); if(!box) return; box.innerHTML='';
+      var arr=state.eisen[qk]||[];
+      if(!arr.length){ box.appendChild(el('div','eq-empty','—')); return; }
+      arr.forEach(function(txt,idx){
+        var it=el('div','eq-item');
+        it.appendChild(el('span',null,escapeHtml(txt)));
+        var x=el('button','x','×'); x.title='Remover';
+        x.addEventListener('click', function(){ state.eisen[qk].splice(idx,1); renderEisen(); save(); });
+        it.appendChild(x);
+        box.appendChild(it);
+      });
+    });
+  }
+  function addEisen(qk, inp){
+    var v=(inp.value||'').trim(); if(!v) return;
+    if(!state.eisen[qk]) state.eisen[qk]=[];
+    state.eisen[qk].push(v); inp.value=''; renderEisen(); save();
+  }
+  function wireEisen(){
+    var btns=document.querySelectorAll('.eq-add');
+    for(var i=0;i<btns.length;i++){ (function(b){
+      b.addEventListener('click', function(){ addEisen(b.getAttribute('data-q'), document.querySelector('.eq-in[data-q="'+b.getAttribute('data-q')+'"]')); });
+    })(btns[i]); }
+    var ins=document.querySelectorAll('.eq-in');
+    for(var j=0;j<ins.length;j++){ (function(inp){
+      inp.addEventListener('keydown', function(e){ if(e.key==='Enter') addEisen(inp.getAttribute('data-q'), inp); });
+    })(ins[j]); }
+  }
+
+  // ---------- reset ----------
+  function reset(){
+    if(!confirm('Limpar todas as marcações, notas e registros deste painel?')) return;
+    state = JSON.parse(JSON.stringify(DEFAULT));
+    renderAll(); save();
+  }
+
+  function renderAll(){ renderConsult(); render72(); renderClientes(); renderRecon(); renderEisen(); }
+
+  // ---------- init ----------
+  function init(){
+    document.getElementById('regBtn').addEventListener('click', addRecon);
+    document.getElementById('regInput').addEventListener('keydown', function(e){ if(e.key==='Enter') addRecon(); });
+    document.getElementById('resetBtn').addEventListener('click', reset);
+    wireEisen();
+    load(function(){ renderAll(); tick(); setInterval(tick, 20000); });
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
